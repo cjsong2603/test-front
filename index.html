@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>국가 선택</title>
+
+  <link rel="stylesheet" href="./node_modules/flag-icons/css/flag-icons.min.css" />
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; padding: 40px; background: #f9f9f9; }
+
+    .dropdown-container {
+      position: relative;
+      width: 360px;
+      margin-bottom: 16px;
+    }
+
+    .dropdown-selected {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 10px 14px;
+      background: #fff;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .dropdown-selected:hover {
+      border-color: #888;
+    }
+
+    .dropdown-selected .arrow {
+      margin-left: auto;
+      transition: transform 0.2s;
+    }
+
+    .dropdown-selected.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-search {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      border-bottom: 1px solid #eee;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      display: none;
+      margin-top: 4px;
+      background: #fff;
+      max-height: 350px;
+      overflow: hidden;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .dropdown-list.show {
+      display: block;
+    }
+
+    .dropdown-items {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .item:hover {
+      background: #f0f4ff;
+    }
+
+    .item .name {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item .code {
+      color: #888;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Language Dropdown -->
+<div>
+  <label>Language</label>
+  <div class="dropdown-container" id="lang-container">
+    <div class="dropdown-selected" id="lang-selected" onclick="toggleLangDropdown()">
+      <span>언어를 선택하세요</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="dropdown-list" id="lang-list">
+      <input class="dropdown-search" id="lang-search" type="text" placeholder="검색..." oninput="filterLangs()" />
+      <div class="dropdown-items" id="lang-items"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Country Dropdown -->
+<div>
+  <label>Country</label>
+  <div class="dropdown-container" id="country-container">
+    <div class="dropdown-selected" id="country-selected" onclick="toggleCountryDropdown()">
+      <span>국가를 선택하세요</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="dropdown-list" id="country-list">
+      <input class="dropdown-search" id="country-search" type="text" placeholder="검색..." oninput="filterCountries()" />
+      <div class="dropdown-items" id="country-items"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let languages = [];
+let countries = [];
+let currentLang = 'en';
+
+const langSelectedEl = document.getElementById('lang-selected');
+const langListEl = document.getElementById('lang-list');
+const langSearchEl = document.getElementById('lang-search');
+const langItemsEl = document.getElementById('lang-items');
+
+const countrySelectedEl = document.getElementById('country-selected');
+const countryListEl = document.getElementById('country-list');
+const countrySearchEl = document.getElementById('country-search');
+const countryItemsEl = document.getElementById('country-items');
+
+// Load data
+Promise.all([
+  fetch('./language.json').then(r => r.json()),
+  fetch('./data.json').then(r => r.json())
+]).then(([langs, ctrs]) => {
+  languages = langs;
+  countries = ctrs;
+  renderLangs(languages);
+});
+
+// === Language Dropdown ===
+function renderLangs(list) {
+  langItemsEl.innerHTML = list.map(l => `
+    <div class="item" onclick="selectLang('${l.code}')">
+      <span class="name">${l.name}</span>
+    </div>
+  `).join('');
+}
+
+function toggleLangDropdown() {
+  const isOpen = langListEl.classList.toggle('show');
+  langSelectedEl.classList.toggle('open', isOpen);
+  if (isOpen) {
+    langSearchEl.value = '';
+    renderLangs(languages);
+    langSearchEl.focus();
+  }
+}
+
+function selectLang(code) {
+  const l = languages.find(x => x.code === code);
+  currentLang = code;
+  langSelectedEl.innerHTML = `
+    <span>${l.name}</span>
+    <span class="arrow">▼</span>
+  `;
+  langListEl.classList.remove('show');
+  langSelectedEl.classList.remove('open');
+
+  // Re-render country dropdown with new language
+  renderCountries(countries);
+  // Reset country selection
+  countrySelectedEl.innerHTML = `
+    <span>국가를 선택하세요</span>
+    <span class="arrow">▼</span>
+  `;
+}
+
+function filterLangs() {
+  const q = langSearchEl.value.toLowerCase();
+  const filtered = languages.filter(l =>
+    l.name.toLowerCase().includes(q) || l.code.toLowerCase().includes(q)
+  );
+  renderLangs(filtered);
+}
+
+// === Country Dropdown ===
+function getCountryName(c) {
+  return c.names[currentLang] || c.names.en;
+}
+
+function renderCountries(list) {
+  const sorted = [...list].sort((a, b) => getCountryName(a).localeCompare(getCountryName(b)));
+  countryItemsEl.innerHTML = sorted.map(c => `
+    <div class="item" onclick="selectCountry('${c.code}')">
+      <span class="fi fi-${c.code}"></span>
+      <span class="name">${getCountryName(c)}</span>
+      <span class="code">${c.phone}</span>
+    </div>
+  `).join('');
+}
+
+function toggleCountryDropdown() {
+  const isOpen = countryListEl.classList.toggle('show');
+  countrySelectedEl.classList.toggle('open', isOpen);
+  if (isOpen) {
+    countrySearchEl.value = '';
+    renderCountries(countries);
+    countrySearchEl.focus();
+  }
+}
+
+function selectCountry(code) {
+  const c = countries.find(x => x.code === code);
+  countrySelectedEl.innerHTML = `
+    <span class="fi fi-${c.code}"></span>
+    <span>${getCountryName(c)} ${c.phone}</span>
+    <span class="arrow">▼</span>
+  `;
+  countryListEl.classList.remove('show');
+  countrySelectedEl.classList.remove('open');
+}
+
+function filterCountries() {
+  const q = countrySearchEl.value.toLowerCase();
+  const filtered = countries.filter(c =>
+    getCountryName(c).toLowerCase().includes(q) || c.phone.includes(q) || c.code.includes(q)
+  );
+  renderCountries(filtered);
+}
+
+// Close dropdowns on outside click
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#lang-container')) {
+    langListEl.classList.remove('show');
+    langSelectedEl.classList.remove('open');
+  }
+  if (!e.target.closest('#country-container')) {
+    countryListEl.classList.remove('show');
+    countrySelectedEl.classList.remove('open');
+  }
+});
+</script>
+
+</body>
+</html>

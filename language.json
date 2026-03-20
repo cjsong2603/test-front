@@ -1,0 +1,137 @@
+[
+  {
+    "_id": 1,
+    "code": "en",
+    "name": "English"
+  },
+  {
+    "_id": 2,
+    "code": "ko",
+    "name": "한국어"
+  },
+  {
+    "_id": 3,
+    "code": "ja",
+    "name": "日本語"
+  },
+  {
+    "_id": 4,
+    "code": "zh",
+    "name": "中文"
+  },
+  {
+    "_id": 5,
+    "code": "fr",
+    "name": "Français"
+  },
+  {
+    "_id": 6,
+    "code": "de",
+    "name": "Deutsch"
+  },
+  {
+    "_id": 7,
+    "code": "es",
+    "name": "Español"
+  },
+  {
+    "_id": 8,
+    "code": "pt",
+    "name": "Português"
+  },
+  {
+    "_id": 9,
+    "code": "ru",
+    "name": "Русский"
+  },
+  {
+    "_id": 10,
+    "code": "ar",
+    "name": "العربية"
+  },
+  {
+    "_id": 11,
+    "code": "it",
+    "name": "Italiano"
+  },
+  {
+    "_id": 12,
+    "code": "nl",
+    "name": "Nederlands"
+  },
+  {
+    "_id": 13,
+    "code": "pl",
+    "name": "Polski"
+  },
+  {
+    "_id": 14,
+    "code": "tr",
+    "name": "Türkçe"
+  },
+  {
+    "_id": 15,
+    "code": "sv",
+    "name": "Svenska"
+  },
+  {
+    "_id": 16,
+    "code": "fi",
+    "name": "Suomi"
+  },
+  {
+    "_id": 17,
+    "code": "hu",
+    "name": "Magyar"
+  },
+  {
+    "_id": 18,
+    "code": "cs",
+    "name": "Čeština"
+  },
+  {
+    "_id": 19,
+    "code": "hr",
+    "name": "Hrvatski"
+  },
+  {
+    "_id": 20,
+    "code": "id",
+    "name": "Indonesia"
+  },
+  {
+    "_id": 21,
+    "code": "fa",
+    "name": "فارسی"
+  },
+  {
+    "_id": 22,
+    "code": "ur",
+    "name": "اردو"
+  },
+  {
+    "_id": 23,
+    "code": "sk",
+    "name": "Slovenčina"
+  },
+  {
+    "_id": 24,
+    "code": "sr",
+    "name": "Српски"
+  },
+  {
+    "_id": 25,
+    "code": "et",
+    "name": "Eesti"
+  },
+  {
+    "_id": 26,
+    "code": "br",
+    "name": "Brezhoneg"
+  },
+  {
+    "_id": 27,
+    "code": "cy",
+    "name": "Cymraeg"
+  }
+]
